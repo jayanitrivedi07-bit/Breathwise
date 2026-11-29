@@ -1,0 +1,55 @@
+/* ─── Google Fonts: Plus Jakarta Sans ─────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+/* ─── Material Symbols Outlined (icon font used in all Stitch designs) ──────── */
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base layer overrides ───────────────────────────────────────────────── */
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface text-on-surface antialiased font-sans;
+    overscroll-behavior: none;
+  }
+
+  /* Hide scrollbars visually (design spec) while keeping scroll functional */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  * {
+    scrollbar-width: none;
+  }
+}
+
+/* ─── Utility helpers ────────────────────────────────────────────────────── */
+@layer utilities {
+  /* Material Symbols FILL variant helper */
+  .icon-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Warm ambient shadow (from DESIGN.md elevation spec) */
+  .shadow-warm {
+    box-shadow: 0 4px 16px rgba(65, 78, 30, 0.08), 0 1px 4px rgba(65, 78, 30, 0.04);
+  }
+
+  /* Focus ring using amber glow (from DESIGN.md inputs spec) */
+  .focus-ring-amber:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(244, 190, 56, 0.35);
+  }
+
+  /* Backdrop blur used by header and floating elements */
+  .backdrop-warm {
+    @apply backdrop-blur-xl bg-surface/85;
+  }
+}
