@@ -1,5 +1,6 @@
 from pathlib import Path
-from typing import List
+from typing import Any, List
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
@@ -9,7 +10,19 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "BreatheWise Atmospheric Intelligence API"
     VERSION: str = "1.0.0"
     ENVIRONMENT: str = "development"
-    DEBUG: bool = True
+    DEBUG: bool = False
+
+    @field_validator("DEBUG", mode="before")
+    @classmethod
+    def _coerce_debug_flag(cls, value: Any) -> bool:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in ("1", "true", "yes", "on", "debug"):
+                return True
+            return False
+        return bool(value)
 
     # Database - PostgreSQL (Supabase Session Pooler) or local SQLite
     DATABASE_URL: str = "sqlite:///./breathwise.db"
@@ -25,7 +38,7 @@ class Settings(BaseSettings):
 
     # Google Gemini AI (backend-only)
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-1.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     AI_RATE_LIMIT_PER_MINUTE: int = 20
 
     # CORS

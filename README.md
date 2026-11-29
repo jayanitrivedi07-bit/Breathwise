@@ -10,10 +10,10 @@
 **BreatheWise** is a full-stack atmospheric intelligence and climate resilience platform. Rather than passive, abstract air quality charts, BreatheWise turns live air quality telemetry into evidence-based personal habits, interactive learning journeys, and scientifically grounded AI recommendations.
 
 ### Key Pillars:
-1. **Real-Time Atmospheric Telemetry (Zero Fabrication):** Direct integration with the **Open-Meteo Air Quality Live API** and geocoding services. Provides live multi-pollutant measurements (PM2.5, PM10, O3, NO2, SO2, CO), honest source attribution, and 24-hour predictive dispersion modeling.
-2. **AI Companion Aero (Grounded & Guardrailed):** Powered by **Google Gemini 1.5** on the backend. Every response synthesizes actual local AQI values and pollutant concentrations with peer-reviewed WHO and EPA guidance. Features a zero-hallucination scientific heuristics fallback.
-3. **Anti-Cheat Gamified Learning Universe:** Server-validated XP awards and daily mission claims with database-level uniqueness constraints, preventing duplicate claims or client-side score manipulation.
-4. **Warm Canopy Design System:** Crafted faithfully from Google Stitch design exports using Plus Jakarta Sans, soft leaf greens, warm ambers, and responsive glassmorphism.
+1. **Real-Time Atmospheric Telemetry (Zero Fabrication):** Direct integration with the **Open-Meteo Air Quality Live API** and geocoding services. Provides live multi-pollutant measurements (PM2.5, PM10, O3, NO2, SO2, CO), honest source attribution, and 24-hour predictive dispersion modeling to help urban residents plan outdoor activities and ventilation safely.
+2. **AI Companion Aero (Grounded & Guardrailed):** Powered by **Google Gemini 3.5 Flash Lite** on the backend. Every response synthesizes actual local AQI values and pollutant concentrations with peer-reviewed WHO and EPA guidance—turning raw urban pollution telemetry into actionable health decisions without hallucinations.
+3. **Anti-Cheat Gamified Learning Universe:** Server-validated XP awards and daily mission claims with database-level uniqueness constraints (`XPTransaction` ledger), turning daily air-quality awareness and sustainable eco-habits into measurable long-term behavior change.
+4. **Warm Canopy Design System:** Crafted faithfully from Google Stitch design exports using Plus Jakarta Sans, soft leaf greens, warm ambers, accessible semantic markup, and responsive layouts.
 
 ---
 
@@ -37,8 +37,8 @@
            │                    │                         │
            ▼                    ▼                         ▼
 ┌────────────────────┐ ┌───────────────────┐  ┌───────────────────────────┐
-│ Open-Meteo Live    │ │ Google Gemini 1.5 │  │ SQLite / Supabase         │
-│ Geocoding & AQI    │ │ Atmospheric Guard │  │ SQLAlchemy ORM Engine     │
+│ Open-Meteo Live    │ │ Google Gemini 3.5 │  │ Supabase PostgreSQL       │
+│ Geocoding & AQI    │ │ Flash-Lite (Backend)│  │ + Auth (ES256 JWKS/HS256) │
 └────────────────────┘ └───────────────────┘  └───────────────────────────┘
 ```
 
@@ -67,14 +67,13 @@ Breathwise-1/
 │   │   ├── database.py                ← SQLAlchemy engine & session factory
 │   │   ├── models.py                  ← ORM models with anti-cheat constraints
 │   │   ├── schemas.py                 ← Pydantic request/response schemas
-│   │   ├── routers/                   ← health, aqi, ai, lessons, missions, users
+│   │   ├── routers/                   ← health, auth, aqi, ai, lessons, missions, users
 │   │   └── services/                  ← Open-Meteo AQI service, Gemini AI service, auth
 │   ├── tests/
-│   │   └── test_api.py                ← Comprehensive 12-test Pytest test suite
+│   │   └── test_api.py                ← Comprehensive 29-test Pytest integration suite
 │   ├── requirements.txt               ← Python dependencies
 │   ├── Dockerfile                     ← Production container specification
 │   └── render.yaml                    ← Render deployment blueprint
-├── stitch_breathewise_*/              ← Original Google Stitch UI/UX exports (Read-Only)
 └── docs/
     └── BUILD_STATUS.md                ← Milestone tracking & test verification report
 ```
@@ -126,19 +125,19 @@ npm run dev
 ## 🧪 Testing & Validation
 
 ### Backend Pytest Suite
-Run the automated test suite covering AQI parsing, user data isolation, anti-cheat XP awards, duplicate daily mission claim prevention, and AI fallback:
+Run the automated test suite covering Supabase JWT (ES256 JWKS & HS256), AQI parsing, user data isolation, DB unique constraints, anti-cheat XP awards, duplicate daily mission claim prevention, rate limiting, and AI error handling:
 ```bash
 cd backend
 pytest -v
 ```
-**Results:** **12 of 12 tests passing.**
+**Results:** **29 of 29 tests passing.**
 
 ### Frontend Production Build & Typecheck
 ```bash
 cd frontend
 npm run build
 ```
-**Results:** **0 TypeScript errors, bundle generated in under 7 seconds.**
+**Results:** **0 TypeScript errors, production bundle generated cleanly.**
 
 ---
 

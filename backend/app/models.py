@@ -53,6 +53,14 @@ class User(Base):
     missions = relationship("UserMission", back_populates="user", cascade="all, delete-orphan")
     xp_transactions = relationship("XPTransaction", back_populates="user", cascade="all, delete-orphan")
 
+    def award_xp_and_coins(self, xp_delta: int, coins_delta: int) -> None:
+        """Apply server-authoritative XP/coin delta and recalculate level."""
+        self.xp += xp_delta
+        self.coins += coins_delta
+        new_lvl = max(1, (self.xp // 250) + 1)
+        self.level = new_lvl
+        self.level_title = f"Leaf Guardian Lvl {new_lvl}"
+
 
 class UserLesson(Base):
     __tablename__ = "user_lessons"

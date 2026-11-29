@@ -46,11 +46,13 @@ export const Modal: React.FC<ModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby={title ? 'modal-dialog-title' : undefined}
     >
       {/* Warm ambient backdrop */}
       <div
         className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
+        aria-hidden="true"
       />
 
       {/* Modal Dialog Card */}
@@ -59,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
       >
         <div className="flex items-center justify-between pb-3 border-b border-surface-container-high/60 mb-4">
           {title ? (
-            <h3 className="text-headline-md font-bold text-on-surface tracking-tight">{title}</h3>
+            <h3 id="modal-dialog-title" className="text-headline-md font-bold text-on-surface tracking-tight">{title}</h3>
           ) : (
             <div />
           )}

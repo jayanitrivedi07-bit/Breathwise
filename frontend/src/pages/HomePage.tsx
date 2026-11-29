@@ -281,10 +281,16 @@ export default function HomePage() {
               </div>
 
               {/* Hourly Forecast Bar Chart */}
-              <div className="bg-surface-container-lowest border border-surface-container rounded-2xl p-space-md shadow-xs flex flex-col gap-3">
+              <figure
+                className="bg-surface-container-lowest border border-surface-container rounded-2xl p-space-md shadow-xs flex flex-col gap-3"
+                aria-label={`Hourly AQI forecast for ${aqi?.location || 'your area'}`}
+              >
+                <figcaption className="sr-only">
+                  {hourlyForecast.map((s) => `${s.time}: AQI ${s.aqi}`).join(', ')}
+                </figcaption>
                 <div className="flex items-center justify-between">
                   <span className="font-label-md text-label-md text-on-surface flex items-center gap-1.5 font-bold">
-                    <span className="material-symbols-outlined text-canopy-moss text-sm">schedule</span>
+                    <span className="material-symbols-outlined text-canopy-moss text-sm" aria-hidden="true">schedule</span>
                     Atmospheric Forecast
                   </span>
                   <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
@@ -295,7 +301,7 @@ export default function HomePage() {
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-4 items-end h-28 pt-4 pb-1">
                   {hourlyForecast.map((slot) => (
                     <div key={slot.time} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                      <span className="text-xs">{slot.emoji}</span>
+                      <span className="text-xs" aria-hidden="true">{slot.emoji}</span>
                       <div
                         className={`w-full rounded-t-xl transition-all duration-300 ${
                           slot.peak
@@ -303,6 +309,9 @@ export default function HomePage() {
                             : 'bg-canopy-yellow/80 hover:bg-canopy-amber'
                         }`}
                         style={{ height: slot.height }}
+                        title={`${slot.time}: AQI ${slot.aqi}`}
+                        role="img"
+                        aria-label={`${slot.time}: AQI ${slot.aqi}`}
                       />
                       <span className={`font-label-sm text-label-sm ${slot.peak ? 'text-canopy-leaf font-bold' : 'text-outline'}`}>
                         {slot.time}
@@ -313,7 +322,7 @@ export default function HomePage() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </figure>
 
               {/* Personalized Action Tip */}
               <div className="bg-surface-container-high/70 border border-surface-container rounded-2xl p-space-sm flex items-center justify-between gap-space-sm">
@@ -394,8 +403,10 @@ export default function HomePage() {
                     {q.status === 'completed' ? (
                       <button
                         onClick={() => {
-                          const cat = q.id.replace('mission-', '') as any
-                          claimMutation.mutate(cat)
+                          const rawCat = q.id.replace('mission-', '')
+                          if (rawCat === 'check_air' || rawCat === 'learn' || rawCat === 'habit') {
+                            claimMutation.mutate(rawCat)
+                          }
                         }}
                         disabled={claimMutation.isPending}
                         className="px-3 py-1.5 bg-canopy-amber text-on-primary-fixed rounded-xl text-label-sm font-bold shadow-xs hover:bg-primary-container transition-all"

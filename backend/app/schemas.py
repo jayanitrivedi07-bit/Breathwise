@@ -1,6 +1,18 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Literal, Optional
 import datetime
+
+AQICategory = Literal[
+    "Good",
+    "Moderate",
+    "Unhealthy for Sensitive Groups",
+    "Unhealthy",
+    "Very Unhealthy",
+    "Hazardous",
+]
+PollutantLevel = Literal["low", "moderate", "high", "very-high"]
+LessonStatus = Literal["completed", "in-progress", "available", "locked"]
+WorldStatus = Literal["mastered", "in-progress", "available", "locked"]
 
 # ─── AQI Schemas ──────────────────────────────────────────────────────────
 
@@ -9,7 +21,7 @@ class PollutantItem(BaseModel):
     name: str
     value: float
     unit: str
-    level: str  # 'low' | 'moderate' | 'high' | 'very-high'
+    level: PollutantLevel
 
 class HourlyForecastItem(BaseModel):
     time: str
@@ -18,7 +30,7 @@ class HourlyForecastItem(BaseModel):
 
 class AQIResponse(BaseModel):
     aqi: int
-    category: str  # 'Good' | 'Moderate' | 'Unhealthy for Sensitive Groups' | 'Unhealthy' | 'Very Unhealthy' | 'Hazardous'
+    category: AQICategory
     location: str
     coordinates: dict
     timestamp: str
@@ -59,7 +71,7 @@ class LessonDetail(BaseModel):
     description: str
     duration_minutes: int
     xp_reward: int
-    status: str  # 'completed' | 'in-progress' | 'available' | 'locked'
+    status: LessonStatus
     steps: List[LessonStepItem]
 
 class WorldItem(BaseModel):
@@ -71,7 +83,7 @@ class WorldItem(BaseModel):
     color_class: str
     total_nodes: int
     cleared_nodes: int
-    status: str  # 'mastered' | 'in-progress' | 'locked'
+    status: WorldStatus
     lessons: List[LessonDetail]
 
 class CurriculumResponse(BaseModel):

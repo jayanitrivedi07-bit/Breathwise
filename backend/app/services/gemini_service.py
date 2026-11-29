@@ -113,6 +113,15 @@ async def ask_gemini_companion(
             last_status = resp.status_code
             logger.warning(f"Gemini API attempt {attempt} returned HTTP {resp.status_code}")
 
+            if resp.status_code == 404:
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        f"Gemini model '{settings.GEMINI_MODEL}' was not found. "
+                        "Check GEMINI_MODEL in backend/.env — verify it against "
+                        "https://generativelanguage.googleapis.com/v1beta/models."
+                    ),
+                )
             if resp.status_code == 503 and attempt < max_attempts:
                 await asyncio.sleep(0.4)
                 continue

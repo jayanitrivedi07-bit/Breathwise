@@ -303,6 +303,7 @@ export default function AICompanionPage() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  aria-label="Ask Aero a question about air quality"
                   placeholder="Ask Aero about AQI, particle physics, pollen, or room filters..."
                   className="w-full bg-transparent border-0 outline-none text-body-md text-on-surface placeholder:text-on-surface-variant/60 px-3 py-1.5 focus:ring-0"
                 />

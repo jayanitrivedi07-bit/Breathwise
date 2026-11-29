@@ -1,22 +1,23 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchUserProfile, fetchAQI } from '@/services/api'
-import { mockUser, mockAQI } from '@/data/mockData'
 
 export interface HeaderProps {
   onMenuToggle?: () => void
 }
 
 export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
-  const { data: user = mockUser } = useQuery({
+  const { data: user } = useQuery({
     queryKey: ['userProfile'],
     queryFn: fetchUserProfile,
     staleTime: 1000 * 60,
   })
 
-  const { data: aqi = mockAQI } = useQuery({
-    queryKey: ['aqi', 'Seattle'],
-    queryFn: () => fetchAQI('Seattle'),
+  // AQI pill uses user's saved location, falls back to Seattle
+  const userCity = user?.location || 'Seattle'
+  const { data: aqi } = useQuery({
+    queryKey: ['aqi', userCity],
+    queryFn: () => fetchAQI(userCity),
     staleTime: 1000 * 60 * 5,
   })
 
@@ -35,13 +36,18 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
           </button>
 
           {/* Live AQI Telemetry Pill */}
-          <div className="flex items-center gap-space-sm bg-surface-container-lowest border border-surface-container px-3 py-1.5 rounded-full shadow-xs">
-            <span className="relative flex h-3 w-3">
+          <div
+            className="flex items-center gap-space-sm bg-surface-container-lowest border border-surface-container px-3 py-1.5 rounded-full shadow-xs"
+            aria-label={aqi ? `Live AQI: ${aqi.value} ${aqi.category} in ${aqi.location}` : 'Loading live AQI'}
+          >
+            <span className="relative flex h-3 w-3" aria-hidden="true">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-canopy-leaf opacity-75" />
               <span className="relative inline-flex rounded-full h-3 w-3 bg-canopy-leaf" />
             </span>
             <span className="font-label-md text-label-md text-on-surface font-semibold truncate max-w-[200px] sm:max-w-none">
-              AQI {aqi.value} • {aqi.category} ({aqi.location})
+              {aqi
+                ? `AQI ${aqi.value} • ${aqi.category} (${aqi.location})`
+                : 'Loading AQI…'}
             </span>
           </div>
         </div>
@@ -51,46 +57,60 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
           {/* Stats Bar */}
           <div className="hidden sm:flex items-center gap-2">
             {/* Streak Counter */}
-            <div className="flex items-center gap-1 bg-surface-container-lowest border border-surface-container px-3 py-1 rounded-full shadow-xs text-canopy-moss">
-              <span className="material-symbols-outlined text-canopy-amber text-base icon-filled">
+            <div
+              className="flex items-center gap-1 bg-surface-container-lowest border border-surface-container px-3 py-1 rounded-full shadow-xs text-canopy-moss"
+              aria-label={user ? `${user.streakDays} day streak` : 'Streak'}
+            >
+              <span className="material-symbols-outlined text-canopy-amber text-base icon-filled" aria-hidden="true">
                 local_fire_department
               </span>
               <span className="font-label-md text-label-md text-on-surface font-bold">
-                {user.streakDays}
+                {user?.streakDays ?? '—'}
               </span>
             </div>
 
             {/* Total XP */}
-            <div className="flex items-center gap-1 bg-surface-container-lowest border border-surface-container px-3 py-1 rounded-full shadow-xs text-canopy-moss">
-              <span className="material-symbols-outlined text-canopy-amber text-base icon-filled">
+            <div
+              className="flex items-center gap-1 bg-surface-container-lowest border border-surface-container px-3 py-1 rounded-full shadow-xs text-canopy-moss"
+              aria-label={user ? `${user.xp} XP` : 'XP'}
+            >
+              <span className="material-symbols-outlined text-canopy-amber text-base icon-filled" aria-hidden="true">
                 diamond
               </span>
               <span className="font-label-md text-label-md text-on-surface font-bold">
-                {user.xp.toLocaleString()} XP
+                {user != null ? user.xp.toLocaleString() : '—'} XP
               </span>
             </div>
 
             {/* Eco Coins */}
             <div className="hidden md:flex items-center gap-1 bg-surface-container-lowest border border-surface-container px-3 py-1 rounded-full shadow-xs text-canopy-moss">
-              <span className="material-symbols-outlined text-canopy-leaf text-base icon-filled">
+              <span className="material-symbols-outlined text-canopy-leaf text-base icon-filled" aria-hidden="true">
                 toll
               </span>
               <span className="font-label-md text-label-md text-on-surface font-bold">
-                {user.coins} 🪙
+                {user?.coins ?? '—'} 🪙
               </span>
             </div>
           </div>
 
           {/* User Profile Pill */}
           <div className="flex items-center gap-2 bg-surface-container-lowest border border-surface-container pl-1 pr-3 py-1 rounded-full shadow-xs">
-            <img
-              src={user.avatarUrl}
-              alt={user.name}
-              className="w-8 h-8 rounded-full object-cover ring-2 ring-canopy-amber/30"
-            />
-            <span className="font-label-md text-label-md text-on-surface font-bold truncate max-w-[110px] sm:max-w-none">
-              {user.name} • Lvl {user.level}
-            </span>
+            {user ? (
+              <>
+                <img
+                  src={user.avatarUrl}
+                  alt={`${user.name}'s avatar`}
+                  className="w-8 h-8 rounded-full object-cover ring-2 ring-canopy-amber/30"
+                />
+                <span className="font-label-md text-label-md text-on-surface font-bold truncate max-w-[110px] sm:max-w-none">
+                  {user.name} • Lvl {user.level}
+                </span>
+              </>
+            ) : (
+              <span className="font-label-md text-label-md text-on-surface-variant font-medium px-2">
+                Loading…
+              </span>
+            )}
           </div>
         </div>
       </div>

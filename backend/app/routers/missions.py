@@ -208,11 +208,7 @@ def claim_mission_reward(
         coins_delta=mission.coin_reward,
     ))
 
-    current_user.xp += mission.xp_reward
-    current_user.coins += mission.coin_reward
-    new_lvl = max(1, (current_user.xp // 250) + 1)
-    current_user.level = new_lvl
-    current_user.level_title = f"Leaf Guardian Lvl {new_lvl}"
+    current_user.award_xp_and_coins(mission.xp_reward, mission.coin_reward)
 
     db.commit()
     db.refresh(current_user)

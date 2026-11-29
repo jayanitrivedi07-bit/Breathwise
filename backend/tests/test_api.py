@@ -413,3 +413,68 @@ def test_auth_guest_and_profile_update_persistence():
     assert fetched.status_code == 200
     assert fetched.json()["name"] == "Jayani Tester"
     assert fetched.json()["location"] == "Tokyo, Japan"
+
+
+# ─── 9. Rate Limiting, Curriculum & Gemini 404 Edge Cases ─────────────────
+
+def test_gemini_404_returns_503(monkeypatch):
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-gemini-key-123456")
+    mock_resp = MagicMock()
+    mock_resp.status_code = 404
+    mock_resp.text = "Model not found"
+
+    with patch("app.services.gemini_service.httpx.AsyncClient.post", AsyncMock(return_value=mock_resp)):
+        resp = client.post(
+            "/api/ai/chat",
+            json={"message": "How is air quality?", "city": "Seattle", "current_aqi": 30, "aqi_category": "Good"},
+        )
+        assert resp.status_code == 503
+        assert "not found" in resp.json()["detail"].lower()
+
+
+def test_ai_rate_limit_enforced(monkeypatch):
+    from app.routers import ai as ai_router
+
+    ai_router._rate_buckets.clear()
+    monkeypatch.setattr(settings, "AI_RATE_LIMIT_PER_MINUTE", 1)
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-gemini-key-123456")
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": "Air quality is good today."}]}}]
+    }
+
+    with patch("app.services.gemini_service.httpx.AsyncClient.post", AsyncMock(return_value=mock_resp)):
+        r1 = client.post(
+            "/api/ai/chat",
+            json={"message": "First question", "city": "Seattle", "current_aqi": 30, "aqi_category": "Good"},
+        )
+        assert r1.status_code == 200
+
+        r2 = client.post(
+            "/api/ai/chat",
+            json={"message": "Second question", "city": "Seattle", "current_aqi": 30, "aqi_category": "Good"},
+        )
+        assert r2.status_code == 429
+
+    ai_router._rate_buckets.clear()
+
+
+def test_curriculum_endpoint_returns_worlds():
+    headers = {"Authorization": "Bearer guest_curriculum_tester"}
+    resp = client.get("/api/lessons", headers=headers)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["worlds"]) == 5
+    assert data["total_lessons"] >= 4
+    assert 0 <= data["mastery_percentage"] <= 100
+
+
+def test_auth_status_endpoint():
+    resp = client.get("/api/auth/status")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "supabase_configured" in data
+    assert "jwt_verification_configured" in data
+    assert "guest_mode_enabled" in data

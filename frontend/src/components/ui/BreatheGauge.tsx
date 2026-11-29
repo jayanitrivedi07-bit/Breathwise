@@ -65,6 +65,8 @@ export const BreatheGauge: React.FC<BreatheGaugeProps> = ({
         <svg
           viewBox={dim.viewBox}
           className="w-full h-full overflow-visible"
+          role="img"
+          aria-label={`Air Quality Index gauge: ${aqi} — ${computedCategory}${location ? ` in ${location}` : ''}`}
         >
           <defs>
             {/* Smooth Warm Canopy gradient for the AQI arc */}

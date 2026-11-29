@@ -257,12 +257,7 @@ def complete_lesson(
         coins_delta=coins_earned,
     ))
 
-    current_user.xp += earned_xp
-    current_user.coins += coins_earned
-    # Recalculate level: Level up every 250 XP
-    new_lvl = max(1, (current_user.xp // 250) + 1)
-    current_user.level = new_lvl
-    current_user.level_title = f"Leaf Guardian Lvl {new_lvl}"
+    current_user.award_xp_and_coins(earned_xp, coins_earned)
 
     db.commit()
     db.refresh(current_user)

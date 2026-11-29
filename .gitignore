@@ -69,3 +69,8 @@ logs/
 
 # Coverage
 coverage/
+
+# Design exports & temporary generated artifacts
+stitch_breathewise_*/
+playwright-report/
+test-results/
