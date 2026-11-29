@@ -8,10 +8,21 @@ services:
     region: oregon
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
-      - key: DATABASE_URL
-        value: sqlite:///./breathewise.db
+        value: "3.11.9"
       - key: ENVIRONMENT
         value: production
+      # Set all secrets in Render dashboard → Environment (sync: false = manual entry):
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
       - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
         sync: false
