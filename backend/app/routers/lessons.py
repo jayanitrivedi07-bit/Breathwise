@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 from typing import List
 from app.database import get_db
-from app.models import User, UserLesson
+from app.models import User, UserLesson, XPTransaction
 from app.schemas import CurriculumResponse, CompleteLessonResponse, WorldItem, LessonDetail, LessonStepItem
 from app.services.auth_service import get_current_user
 
@@ -223,16 +223,24 @@ def complete_lesson(
             already_completed=True
         )
 
-    # Find world for this lesson
-    world_id = "world-1"
+    # Validate lesson exists in canonical curriculum
+    world_id = None
+    lesson_xp = 50
     for w in CANONICAL_WORLDS:
         for l in w.get("lessons", []):
             if l["id"] == lesson_id:
                 world_id = w["id"]
+                lesson_xp = int(l.get("xp_reward", 50))
                 break
+        if world_id:
+            break
 
-    # Award 50 XP on server
-    earned_xp = 50
+    if not world_id:
+        raise HTTPException(status_code=404, detail=f"Lesson '{lesson_id}' not found in curriculum.")
+
+    # Award XP strictly on server inside a single transaction
+    earned_xp = lesson_xp
+    coins_earned = 15
     user_lesson = UserLesson(
         user_id=current_user.id,
         lesson_id=lesson_id,
@@ -241,9 +249,16 @@ def complete_lesson(
         xp_awarded=earned_xp
     )
     db.add(user_lesson)
+    db.add(XPTransaction(
+        user_id=current_user.id,
+        source_type="lesson",
+        source_id=lesson_id,
+        xp_delta=earned_xp,
+        coins_delta=coins_earned,
+    ))
 
     current_user.xp += earned_xp
-    current_user.coins += 15
+    current_user.coins += coins_earned
     # Recalculate level: Level up every 250 XP
     new_lvl = max(1, (current_user.xp // 250) + 1)
     current_user.level = new_lvl

@@ -134,6 +134,7 @@ class UserProfileResponse(BaseModel):
     level_title: str
     streak_days: int
     lessons_cleared_count: int
+    is_guest: bool = False
 
 class UpdateProfileRequest(BaseModel):
     name: Optional[str] = Field(None, min_length=2, max_length=50)

@@ -2,7 +2,7 @@ import datetime
 from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import User, UserMission
+from app.models import User, UserMission, XPTransaction, utc_now, utc_today
 from app.schemas import (
     DailyMissionsResponse,
     DailyMissionItem,
@@ -84,12 +84,12 @@ def get_daily_missions(
     """
     Returns today's 3 canonical daily missions for the authenticated user.
     """
-    today = datetime.date.today()
+    today = utc_today()
     missions = ensure_daily_missions(db, current_user, today)
 
-    # Calculate remaining hours in the day
-    now = datetime.datetime.utcnow()
-    midnight = datetime.datetime.combine(today + datetime.timedelta(days=1), datetime.time.min)
+    # Calculate remaining hours in the day (UTC)
+    now = utc_now()
+    midnight = datetime.datetime.combine(today + datetime.timedelta(days=1), datetime.time.min, tzinfo=datetime.timezone.utc)
     resets_in = max(1, int((midnight - now).total_seconds() // 3600))
 
     items = [
@@ -122,7 +122,7 @@ def register_mission_action(
     Registers an authentic user action (e.g. checked AQI, finished lesson, logged habit).
     Increments progress on the server and marks mission complete when threshold met.
     """
-    today = datetime.date.today()
+    today = utc_today()
     ensure_daily_missions(db, current_user, today)
 
     mission = db.query(UserMission).filter(
@@ -172,7 +172,7 @@ def claim_mission_reward(
     - Server prevents duplicate claims (idempotent / 400 on duplicate).
     - Server calculates new XP, coins, and level.
     """
-    today = datetime.date.today()
+    today = utc_today()
     mission = db.query(UserMission).filter(
         UserMission.user_id == current_user.id,
         UserMission.date == today,
@@ -197,9 +197,16 @@ def claim_mission_reward(
             message="Reward has already been claimed today"
         )
 
-    # Award on server
+    # Award on server inside a single transaction
     mission.claimed = True
-    mission.claimed_at = datetime.datetime.utcnow()
+    mission.claimed_at = utc_now()
+    db.add(XPTransaction(
+        user_id=current_user.id,
+        source_type="mission",
+        source_id=f"{today.isoformat()}:{category}",
+        xp_delta=mission.xp_reward,
+        coins_delta=mission.coin_reward,
+    ))
 
     current_user.xp += mission.xp_reward
     current_user.coins += mission.coin_reward

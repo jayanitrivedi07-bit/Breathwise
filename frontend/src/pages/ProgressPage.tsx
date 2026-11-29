@@ -8,7 +8,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { fetchUserProfile, fetchWorlds, fetchAchievements } from '@/services/api'
-import { mockUser, mockAchievements } from '@/data/mockData'
 
 const rarityColor: Record<string, string> = {
   common: 'bg-surface-container text-on-surface-variant',
@@ -20,7 +19,7 @@ const rarityColor: Record<string, string> = {
 export default function ProgressPage() {
   const navigate = useNavigate()
 
-  const { data: user = mockUser } = useQuery({
+  const { data: user, isLoading: userLoading, isError: userError } = useQuery({
     queryKey: ['userProfile'],
     queryFn: fetchUserProfile,
   })
@@ -30,14 +29,26 @@ export default function ProgressPage() {
     queryFn: fetchWorlds,
   })
 
-  const { data: achievements = mockAchievements } = useQuery({
+  const { data: achievements = [] } = useQuery({
     queryKey: ['achievements'],
     queryFn: fetchAchievements,
   })
 
-  const totalNodes = worlds.reduce((s, w) => s + w.totalNodes, 0) || 20
-  const clearedNodes = worlds.reduce((s, w) => s + w.clearedNodes, 0) || 7
-  const masteryPct = Math.round((clearedNodes / totalNodes) * 100)
+  if (userLoading) {
+    return <div className="p-8 text-on-surface-variant">Loading atmospheric progress...</div>
+  }
+
+  if (userError || !user) {
+    return (
+      <div className="p-8 bg-red-50 border border-red-200 rounded-2xl text-red-800 max-w-xl">
+        Unable to load progress from the backend. Please ensure you are signed in and the API is running.
+      </div>
+    )
+  }
+
+  const totalNodes = worlds.reduce((s, w) => s + w.totalNodes, 0)
+  const clearedNodes = worlds.reduce((s, w) => s + w.clearedNodes, 0)
+  const masteryPct = totalNodes > 0 ? Math.round((clearedNodes / totalNodes) * 100) : 0
 
   return (
     <div className="flex flex-col gap-space-lg pb-space-xl">

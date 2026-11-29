@@ -1,6 +1,7 @@
 import httpx
 import datetime
 import logging
+from fastapi import HTTPException
 from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
@@ -185,7 +186,7 @@ async def fetch_real_aqi(lat: float, lon: float, location_name: str) -> Dict[str
             "category": category,
             "location": location_name,
             "coordinates": {"latitude": lat, "longitude": lon},
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "source": "Open-Meteo Copernicus Atmospheric Model & Global Ground Arrays",
             "freshness": "Real-time sync (<15 min ago)",
             "pollutants": pollutants,
@@ -193,29 +194,17 @@ async def fetch_real_aqi(lat: float, lon: float, location_name: str) -> Dict[str
             "recommendation": recommendation
         }
 
+    except httpx.TimeoutException:
+        logger.error("Open-Meteo AQI request timed out")
+        raise HTTPException(
+            status_code=504,
+            detail="Live air quality provider (Open-Meteo) timed out. Please retry.",
+        )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching from Open-Meteo: {e}")
-        # Safe fallback based on realistic baseline with honest metadata
-        category, recommendation = classify_aqi(34)
-        return {
-            "aqi": 34,
-            "category": category,
-            "location": location_name,
-            "coordinates": {"latitude": lat, "longitude": lon},
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-            "source": "Open-Meteo Cached/Fallback Baseline",
-            "freshness": "Offline resilient snapshot",
-            "pollutants": [
-                {"id": "pm25", "name": "PM2.5", "value": 7.8, "unit": "µg/m³", "level": "low"},
-                {"id": "pm10", "name": "PM10", "value": 15.0, "unit": "µg/m³", "level": "low"},
-                {"id": "o3", "name": "Ozone (O₃)", "value": 38.0, "unit": "µg/m³", "level": "low"},
-                {"id": "no2", "name": "NO₂", "value": 14.0, "unit": "µg/m³", "level": "low"},
-            ],
-            "hourly_forecast": [
-                {"time": "08:00", "aqi": 35, "category": "Good"},
-                {"time": "12:00", "aqi": 28, "category": "Good"},
-                {"time": "16:00", "aqi": 32, "category": "Good"},
-                {"time": "20:00", "aqi": 36, "category": "Good"}
-            ],
-            "recommendation": recommendation
-        }
+        raise HTTPException(
+            status_code=503,
+            detail="Live air quality provider (Open-Meteo) is temporarily unavailable.",
+        )

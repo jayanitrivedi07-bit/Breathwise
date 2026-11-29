@@ -12,34 +12,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchAQI, sendChatMessage, triggerMissionAction } from '@/services/api'
 import type { ChatMessage } from '@/types'
 
-const INITIAL_MESSAGES: ChatMessage[] = [
-  {
-    id: 'msg-1',
-    role: 'user',
-    content: 'Hey Aero! Is it safe to go for a 5-mile run at 5 PM today?',
-    timestamp: '09:12 AM',
-  },
-  {
-    id: 'msg-2',
-    role: 'assistant',
-    content:
-      'Hey Alex! 🏃‍♂️ Yes, absolutely! Seattle AQI is predicted to stay at a crisp Good level all evening. Ozone concentrations peak around 2 PM and taper off significantly by 4:30 PM. Pro Aero Tip: Stick to the Washington Park Arboretum trails rather than arterial highways to minimize ultrafine particle exposure!',
-    timestamp: '09:12 AM',
-  },
-  {
-    id: 'msg-3',
-    role: 'user',
-    content: 'Can indoor houseplants replace my air purifier?',
-    timestamp: '09:14 AM',
-  },
-  {
-    id: 'msg-4',
-    role: 'assistant',
-    content:
-      'Great question! 🌱 The short answer: Plants are wonderful for mood and biome diversity, but they CANNOT replace a true HEPA purifier. NASA\'s 1989 Clean Air Study was conducted in tiny, airtight sealed chambers. In real homes with standard ventilation, you would need between 10 to 100 plants per square meter to match the clean air delivery rate (CADR) of a single HEPA filter!',
-    timestamp: '09:15 AM',
-  },
-]
+const INITIAL_MESSAGES: ChatMessage[] = []
 
 const SUGGESTED_PROMPTS = [
   {
@@ -101,20 +74,23 @@ export default function AICompanionPage() {
       const response = await sendChatMessage(
         textToSend,
         aqi?.location || 'Seattle, WA',
-        aqi?.value || 32,
-        aqi?.category || 'Good'
+        aqi?.value,
+        aqi?.category
       )
 
       setMessages((prev) => [...prev, response])
     } catch (err) {
       console.error('Failed to send chat message:', err)
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : 'Gemini AI service is temporarily unavailable. Please try again shortly.'
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: 'assistant',
-          content:
-            'Aero here! ☁️ I am monitoring live air quality. Current atmospheric conditions remain favorable with safe particulate dispersal.',
+          content: `⚠️ ${errMsg}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ])

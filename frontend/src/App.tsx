@@ -10,6 +10,7 @@ import ProgressPage from '@pages/ProgressPage'
 import ProfilePage from '@pages/ProfilePage'
 import LessonPage from '@pages/LessonPage'
 import ShowcasePage from '@pages/ShowcasePage'
+import AuthPage from '@pages/AuthPage'
 import NotFoundPage from '@pages/NotFoundPage'
 
 /**
@@ -23,8 +24,10 @@ import NotFoundPage from '@pages/NotFoundPage'
 export default function App() {
   return (
     <Routes>
-      {/* Landing page — standalone, no app chrome */}
+      {/* Landing & Auth pages — standalone, no app chrome */}
       <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<AuthPage />} />
+      <Route path="/register" element={<AuthPage />} />
 
       {/* Dashboard pages — all share sidebar + header layout */}
       <Route element={<AppShell />}>

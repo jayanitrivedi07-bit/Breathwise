@@ -1,33 +1,39 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
+import { getAuthToken } from '@/services/api'
 
 /**
- * AppShell — Milestone 3
- *
- * Implements the core dashboard shell layout from Google Stitch designs:
- * - Fixed 256px left navigation sidebar with responsive mobile drawer
- * - Fixed 64px top telemetry header with live AQI & gamified indicators
- * - Main viewport with appropriate gutter and top padding
+ * AppShell — Core authenticated/guest dashboard shell layout.
+ * Redirects to /login when no session token is present or on 401 unauthorized.
  */
 export default function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!getAuthToken()) {
+      navigate('/login', { replace: true })
+    }
+    const onUnauthorized = () => {
+      navigate('/login', { replace: true })
+    }
+    window.addEventListener('bw:unauthorized', onUnauthorized)
+    return () => window.removeEventListener('bw:unauthorized', onUnauthorized)
+  }, [navigate])
 
   return (
     <div className="min-h-screen bg-surface flex flex-col font-sans">
-      {/* Sidebar Navigation */}
       <Sidebar
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      {/* Top Header */}
       <Header
         onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
       />
 
-      {/* Main Content Area */}
       <main className="lg:pl-64 pt-16 min-h-screen bg-surface w-full flex-1">
         <div className="w-full px-4 sm:px-gutter py-6 max-w-7xl mx-auto">
           <Outlet />

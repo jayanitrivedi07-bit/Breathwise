@@ -32,7 +32,8 @@ def get_user_profile(
         level=current_user.level,
         level_title=current_user.level_title,
         streak_days=current_user.streak_days,
-        lessons_cleared_count=lessons_count
+        lessons_cleared_count=lessons_count,
+        is_guest=current_user.is_guest,
     )
 
 @router.put("/me", response_model=UserProfileResponse)
@@ -69,5 +70,6 @@ def update_user_profile(
         level=current_user.level,
         level_title=current_user.level_title,
         streak_days=current_user.streak_days,
-        lessons_cleared_count=lessons_count
+        lessons_cleared_count=lessons_count,
+        is_guest=current_user.is_guest,
     )
